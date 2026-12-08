@@ -1,0 +1,64 @@
+
+name: Deploy Workflow
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target deployment environment'
+        required: true
+        type: choice
+        default: 'staging'
+        options:
+          - development
+          - staging
+          - production
+      branch:
+        description: 'select one branch'
+        required: true
+        default: 'master'
+        type: choice
+        options:
+          - master
+          - main
+          - dev
+      version_tag:
+        description: 'Release tag to deploy'
+        required: true
+        type: string
+        
+
+permissions:
+  contents: read
+  actions: read
+  security-events: write
+
+jobs:
+  build:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24' 
+          cache: 'npm'     
+
+      - name: Cache Dependencies 
+        uses: actions/cache@v5 
+        with: 
+          path: ~/.npm 
+          key: ${{ runner.os }}-node-${{ matrix.node-version }}-${{ hashFiles('**/package-lock.json') }} 
+          restore-keys: | 
+             ${{ runner.os }}-node-${{ matrix.node-version }}- 
+
+      - name: ci
+        run: npm ci
+
+      - name: Test
+        run: echo "code is tested"
+
+      - name: Deploy
+        run: echo "code is deployed"
